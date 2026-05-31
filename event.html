@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View event details, register, and participate. Campus Flow event microsite.">
+    <title>Event — Campus Flow</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/custom.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg sticky-top navbar-themed" id="main-navbar">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="" alt="" id="nav-logo-img" style="display:none;">
+                <i class="bi bi-mortarboard-fill"></i>
+                Campus Flow
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-grid me-1"></i>All Events</a></li>
+                    <li class="nav-item" id="nav-login-btn">
+                        <a class="btn btn-primary btn-sm px-3" href="login.html"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+                    </li>
+                    <li class="nav-item dropdown d-none" id="nav-user-menu">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                            <div class="bg-primary-soft rounded-circle d-flex align-items-center justify-content-center" style="width:32px;height:32px;">
+                                <i class="bi bi-person-fill text-primary"></i>
+                            </div>
+                            <span id="nav-user-name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="dashboard.html"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" id="nav-logout-btn"><i class="bi bi-box-arrow-left me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content">
+        <!-- Loading state -->
+        <div id="event-loading" class="text-center py-5">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading event...</span>
+            </div>
+        </div>
+
+        <!-- Error state -->
+        <div id="event-error" class="container py-5 d-none">
+            <div class="empty-state">
+                <div class="empty-state-icon">😕</div>
+                <h5>Event not found</h5>
+                <p>The event you're looking for doesn't exist or has been removed.</p>
+                <a href="index.html" class="btn btn-primary mt-3">Browse Events</a>
+            </div>
+        </div>
+
+        <!-- Event content (populated by JavaScript) -->
+        <div id="event-content" class="d-none">
+            <!-- Banner -->
+            <div id="event-banner-container"></div>
+
+            <div class="container py-4">
+                <div class="row g-4">
+                    <!-- Left column: Event details -->
+                    <div class="col-lg-8">
+                        <!-- Event header -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span id="event-status-badge"></span>
+                                <span id="event-type-badge" class="badge bg-light text-dark"></span>
+                            </div>
+                            <h1 id="event-title" class="fw-bold mb-2" style="font-size: 2rem;"></h1>
+                            <div class="d-flex align-items-center gap-3 text-muted mb-3">
+                                <div id="event-group-info" class="d-flex align-items-center gap-2">
+                                    <!-- Group logo + name rendered here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="event-info-card mb-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-2"></i>About This Event</h5>
+                            <p id="event-description" class="mb-0" style="white-space: pre-line;"></p>
+                        </div>
+
+                        <!-- Modules Container -->
+                        <div id="modules-container">
+                            <!-- Modules are rendered here dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Right column: Event info sidebar -->
+                    <div class="col-lg-4">
+                        <div class="event-info-card mb-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-calendar3 text-primary me-2"></i>Date & Time</h5>
+                            <div class="d-flex align-items-start gap-2 mb-2">
+                                <i class="bi bi-calendar-event text-primary mt-1"></i>
+                                <div>
+                                    <strong>Start:</strong>
+                                    <span id="event-start-date"></span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-calendar-check text-primary mt-1"></i>
+                                <div>
+                                    <strong>End:</strong>
+                                    <span id="event-end-date"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="event-info-card mb-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt text-primary me-2"></i>Location</h5>
+                            <p id="event-location" class="mb-0"></p>
+                        </div>
+
+                        <div class="event-info-card mb-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-people text-primary me-2"></i>Registrations</h5>
+                            <p class="mb-0"><span id="event-reg-count" class="fw-bold text-primary fs-4">0</span> <span class="text-muted">registered</span></p>
+                        </div>
+
+                        <!-- Share button -->
+                        <button class="btn btn-outline-primary w-100 mb-3" onclick="navigator.clipboard.writeText(window.location.href).then(() => alert('Link copied!'))">
+                            <i class="bi bi-share me-2"></i>Share Event
+                        </button>
+
+                        <a href="index.html" class="btn btn-light w-100">
+                            <i class="bi bi-arrow-left me-2"></i>Back to All Events
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 mt-5 border-top" style="color: var(--cf-text-muted); font-size: 0.85rem;">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 Campus Flow. Built with ❤️ for campus communities.</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/modules.js"></script>
+    <script src="js/theme.js"></script>
+
+    <script>
+        // ============================================================
+        // EVENT DETAIL PAGE INITIALIZATION
+        // ============================================================
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateNavAuth();
+
+            // 1. Get the event slug from the URL query string
+            //    URL looks like: event.html?event=techfest-2026
+            const urlParams = new URLSearchParams(window.location.search);
+            const slug = urlParams.get('event');
+
+            if (!slug) {
+                showError();
+                return;
+            }
+
+            // 2. Fetch the event from Supabase
+            const event = await fetchEventBySlug(slug);
+
+            if (!event) {
+                showError();
+                return;
+            }
+
+            // 3. Update the page title
+            document.title = `${event.title} — Campus Flow`;
+
+            // 4. Apply the event's theme (if it has one)
+            if (event.theme_config && Object.keys(event.theme_config).length > 0) {
+                applyTheme(event.theme_config);
+            }
+
+            // 5. Render event details
+            renderEventDetails(event);
+
+            // 6. Load modules
+            const modulesContainer = document.getElementById('modules-container');
+            await loadModules(event.id, modulesContainer, event);
+
+            // 7. Show the content, hide loading
+            document.getElementById('event-loading').classList.add('d-none');
+            document.getElementById('event-content').classList.remove('d-none');
+        });
+
+
+        /**
+         * Render the event details into the page.
+         */
+        async function renderEventDetails(event) {
+            // Banner
+            const bannerContainer = document.getElementById('event-banner-container');
+            if (event.banner_url) {
+                bannerContainer.innerHTML = `<img src="${event.banner_url}" alt="${event.title}" class="event-banner w-100" style="max-height:400px; object-fit:cover;">`;
+            } else {
+                const color = getEventColor(event.event_type);
+                const colorDark = getEventColorDark(event.event_type);
+                bannerContainer.innerHTML = `
+                    <div class="event-banner-placeholder" style="background: linear-gradient(135deg, ${color} 0%, ${colorDark} 100%); border-radius:0; margin-bottom:0;">
+                        <i class="bi ${getEventIcon(event.event_type)}"></i>
+                    </div>
+                `;
+            }
+
+            // Title
+            document.getElementById('event-title').textContent = event.title;
+
+            // Status badge
+            const statusBadge = document.getElementById('event-status-badge');
+            const badgeClass = event.status === 'ongoing' ? 'badge-ongoing' : 'badge-published';
+            statusBadge.className = badgeClass;
+            statusBadge.textContent = event.status === 'ongoing' ? '🔴 Ongoing' : '✅ Published';
+
+            // Type badge
+            document.getElementById('event-type-badge').textContent = (event.event_type || 'general').charAt(0).toUpperCase() + (event.event_type || 'general').slice(1);
+
+            // Group info
+            const groupInfo = document.getElementById('event-group-info');
+            if (event.groups) {
+                groupInfo.innerHTML = `
+                    ${event.groups.logo_url
+                        ? `<img src="${event.groups.logo_url}" alt="${event.groups.name}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;">`
+                        : `<div class="bg-primary-soft rounded-circle d-flex align-items-center justify-content-center" style="width:28px;height:28px;"><i class="bi bi-people-fill text-primary" style="font-size:0.8rem;"></i></div>`
+                    }
+                    <span class="fw-medium">${event.groups.name}</span>
+                `;
+            }
+
+            // Description
+            document.getElementById('event-description').textContent = event.description || 'No description provided.';
+
+            // Dates
+            const dateOptions = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('event-start-date').textContent = event.start_date
+                ? new Date(event.start_date).toLocaleDateString('en-US', dateOptions)
+                : 'TBA';
+            document.getElementById('event-end-date').textContent = event.end_date
+                ? new Date(event.end_date).toLocaleDateString('en-US', dateOptions)
+                : 'TBA';
+
+            // Location
+            document.getElementById('event-location').textContent = event.location || 'TBA';
+
+            // Registration count
+            const count = await getRegistrationCount(event.id);
+            document.getElementById('event-reg-count').textContent = count;
+        }
+
+
+        /**
+         * Show the error state.
+         */
+        function showError() {
+            document.getElementById('event-loading').classList.add('d-none');
+            document.getElementById('event-error').classList.remove('d-none');
+        }
+
+
+        // ---- Helpers (same as index.html) ----
+        function getEventColor(type) {
+            const colors = { cultural: '#e17055', technical: '#6c5ce7', workshop: '#00b894', competition: '#fdcb6e', seminar: '#0984e3', general: '#636e72' };
+            return colors[type] || colors.general;
+        }
+        function getEventColorDark(type) {
+            const colors = { cultural: '#c0392b', technical: '#5a4bd1', workshop: '#00a381', competition: '#f39c12', seminar: '#0769b5', general: '#4a5568' };
+            return colors[type] || colors.general;
+        }
+        function getEventIcon(type) {
+            const icons = { cultural: 'bi-music-note-beamed', technical: 'bi-code-slash', workshop: 'bi-tools', competition: 'bi-trophy', seminar: 'bi-mortarboard', general: 'bi-calendar-event' };
+            return icons[type] || icons.general;
+        }
+    </script>
+
+</body>
+</html>

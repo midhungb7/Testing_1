@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Organizer Dashboard — Create and manage events, track registrations, and post announcements.">
+    <title>Dashboard — Campus Flow</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/custom.css" rel="stylesheet">
+
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg sticky-top" id="main-navbar">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-mortarboard-fill"></i> Campus Flow
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-grid me-1"></i>View Site</a></li>
+                    <li class="nav-item" id="nav-login-btn">
+                        <a class="btn btn-primary btn-sm px-3" href="login.html"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+                    </li>
+                    <li class="nav-item dropdown d-none" id="nav-user-menu">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                            <div class="bg-primary-soft rounded-circle d-flex align-items-center justify-content-center" style="width:32px;height:32px;">
+                                <i class="bi bi-person-fill text-primary"></i>
+                            </div>
+                            <span id="nav-user-name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item text-danger" href="#" id="nav-logout-btn"><i class="bi bi-box-arrow-left me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- DASHBOARD LAYOUT -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- SIDEBAR -->
+            <div class="col-lg-2 dashboard-sidebar d-none d-lg-block">
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" data-section="my-events" onclick="showSection('my-events', this)">
+                        <i class="bi bi-calendar2-week"></i> My Events
+                    </a>
+                    <a class="nav-link" href="#" data-section="create-event" onclick="showSection('create-event', this)">
+                        <i class="bi bi-plus-circle"></i> Create Event
+                    </a>
+                    <a class="nav-link" href="#" data-section="registrations" onclick="showSection('registrations', this)">
+                        <i class="bi bi-person-lines-fill"></i> Registrations
+                    </a>
+                    <a class="nav-link" href="#" data-section="announcements" onclick="showSection('announcements', this)">
+                        <i class="bi bi-megaphone"></i> Announcements
+                    </a>
+                    <a class="nav-link" href="#" data-section="analytics" onclick="showSection('analytics', this)">
+                        <i class="bi bi-graph-up"></i> Analytics
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Mobile sidebar (tabs) -->
+            <div class="col-12 d-lg-none border-bottom bg-white py-2">
+                <div class="d-flex gap-2 overflow-auto px-2">
+                    <button class="btn btn-sm btn-primary" onclick="showSection('my-events', this)">My Events</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="showSection('create-event', this)">Create</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="showSection('registrations', this)">Registrations</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="showSection('announcements', this)">Announcements</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="showSection('analytics', this)">Analytics</button>
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT -->
+            <div class="col-lg-10 dashboard-content">
+
+                <!-- ============================================ -->
+                <!-- SECTION: My Events -->
+                <!-- ============================================ -->
+                <div class="dashboard-section" id="section-my-events">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0">My Events</h4>
+                        <button class="btn btn-primary" onclick="showSection('create-event')">
+                            <i class="bi bi-plus-circle me-1"></i> Create Event
+                        </button>
+                    </div>
+
+                    <!-- Group selector (if organizer has multiple groups) -->
+                    <div class="mb-3" id="group-selector-container">
+                        <label class="form-label fw-medium">Your Group</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            <select class="form-select" id="my-group-select" style="max-width:300px;" onchange="loadMyEvents()">
+                                <option value="">Select a group...</option>
+                            </select>
+                            <button class="btn btn-outline-primary btn-sm" onclick="showCreateGroupModal()">
+                                <i class="bi bi-plus"></i> New Group
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="my-events-table-container">
+                        <p class="text-muted">Select a group to see events.</p>
+                    </div>
+                </div>
+
+
+                <!-- ============================================ -->
+                <!-- SECTION: Create Event -->
+                <!-- ============================================ -->
+                <div class="dashboard-section d-none" id="section-create-event">
+                    <h4 class="fw-bold mb-4">Create New Event</h4>
+
+                    <form id="create-event-form" onsubmit="handleCreateEvent(event); return false;">
+                        <div class="row g-4">
+                            <!-- Basic Info -->
+                            <div class="col-lg-8">
+                                <div class="card border-0 shadow-sm mb-4">
+                                    <div class="card-body p-4">
+                                        <h5 class="fw-bold mb-3">Basic Information</h5>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-medium">Event Title *</label>
+                                            <input type="text" class="form-control" id="evt-title" required placeholder="e.g. TechFest 2026">
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-medium">Description</label>
+                                            <textarea class="form-control" id="evt-description" rows="4" placeholder="Describe your event..."></textarea>
+                                        </div>
+
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-medium">Event Type *</label>
+                                                <select class="form-select" id="evt-type" required>
+                                                    <option value="cultural">🎭 Cultural</option>
+                                                    <option value="technical">💻 Technical</option>
+                                                    <option value="workshop">🔧 Workshop</option>
+                                                    <option value="competition">🏆 Competition</option>
+                                                    <option value="seminar">🎓 Seminar</option>
+                                                    <option value="general">📋 General</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-medium">Status</label>
+                                                <select class="form-select" id="evt-status">
+                                                    <option value="draft">📝 Draft</option>
+                                                    <option value="published">✅ Publish Immediately</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3 mt-1">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-medium">Start Date & Time *</label>
+                                                <input type="datetime-local" class="form-control" id="evt-start" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-medium">End Date & Time</label>
+                                                <input type="datetime-local" class="form-control" id="evt-end">
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3 mt-3">
+                                            <label class="form-label fw-medium">Location</label>
+                                            <input type="text" class="form-control" id="evt-location" placeholder="e.g. Main Auditorium, Block A">
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-medium">Banner Image URL</label>
+                                            <input type="url" class="form-control" id="evt-banner" placeholder="https://example.com/banner.jpg">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Theme Config -->
+                                <div class="card border-0 shadow-sm mb-4">
+                                    <div class="card-body p-4">
+                                        <h5 class="fw-bold mb-3"><i class="bi bi-palette me-2"></i>Theme Configuration</h5>
+                                        <p class="text-muted mb-3">Customize how your event page looks. Each event can have its own unique style.</p>
+
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-medium">Primary Color</label>
+                                                <div class="d-flex gap-2 align-items-center">
+                                                    <input type="color" class="form-control form-control-color" id="evt-theme-color" value="#6C5CE7">
+                                                    <input type="text" class="form-control" id="evt-theme-color-text" value="#6C5CE7" style="max-width:120px;" oninput="document.getElementById('evt-theme-color').value = this.value">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-medium">Font</label>
+                                                <select class="form-select" id="evt-theme-font">
+                                                    <option value="Inter">Inter</option>
+                                                    <option value="Poppins">Poppins</option>
+                                                    <option value="Roboto">Roboto</option>
+                                                    <option value="Outfit">Outfit</option>
+                                                    <option value="Space Grotesk">Space Grotesk</option>
+                                                    <option value="Playfair Display">Playfair Display</option>
+                                                    <option value="Montserrat">Montserrat</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-medium">Layout</label>
+                                                <select class="form-select" id="evt-theme-layout">
+                                                    <option value="wide">Wide</option>
+                                                    <option value="centered">Centered</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modules Sidebar -->
+                            <div class="col-lg-4">
+                                <div class="card border-0 shadow-sm mb-4">
+                                    <div class="card-body p-4">
+                                        <h5 class="fw-bold mb-3"><i class="bi bi-puzzle me-2"></i>Modules</h5>
+                                        <p class="text-muted mb-3">Choose which features to enable for this event.</p>
+
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="mod-registration" checked>
+                                            <label class="form-check-label fw-medium" for="mod-registration">
+                                                <i class="bi bi-clipboard-check text-primary me-1"></i> Registration
+                                            </label>
+                                            <small class="d-block text-muted">Allow users to register</small>
+                                        </div>
+
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="mod-schedule">
+                                            <label class="form-check-label fw-medium" for="mod-schedule">
+                                                <i class="bi bi-calendar-event text-primary me-1"></i> Schedule
+                                            </label>
+                                            <small class="d-block text-muted">Show event timeline</small>
+                                        </div>
+
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="mod-announcements" checked>
+                                            <label class="form-check-label fw-medium" for="mod-announcements">
+                                                <i class="bi bi-megaphone text-primary me-1"></i> Announcements
+                                            </label>
+                                            <small class="d-block text-muted">Post updates</small>
+                                        </div>
+
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="mod-team_formation">
+                                            <label class="form-check-label fw-medium" for="mod-team_formation">
+                                                <i class="bi bi-people text-primary me-1"></i> Team Formation
+                                            </label>
+                                            <small class="d-block text-muted">Create/join teams</small>
+                                        </div>
+
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="mod-voting">
+                                            <label class="form-check-label fw-medium" for="mod-voting">
+                                                <i class="bi bi-bar-chart text-primary me-1"></i> Voting
+                                            </label>
+                                            <small class="d-block text-muted">Polls and voting</small>
+                                        </div>
+
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="mod-leaderboard">
+                                            <label class="form-check-label fw-medium" for="mod-leaderboard">
+                                                <i class="bi bi-trophy text-primary me-1"></i> Leaderboard
+                                            </label>
+                                            <small class="d-block text-muted">Ranked participant table</small>
+                                        </div>
+
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="mod-qr_checkin">
+                                            <label class="form-check-label fw-medium" for="mod-qr_checkin">
+                                                <i class="bi bi-qr-code text-primary me-1"></i> QR Check-in
+                                            </label>
+                                            <small class="d-block text-muted">QR code attendance</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-lg w-100" id="btn-create-event">
+                                    <i class="bi bi-rocket-takeoff me-2"></i>Create Event
+                                </button>
+                                <div id="create-event-message" class="mt-3"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+
+                <!-- ============================================ -->
+                <!-- SECTION: Registrations -->
+                <!-- ============================================ -->
+                <div class="dashboard-section d-none" id="section-registrations">
+                    <h4 class="fw-bold mb-4">Registrations</h4>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Select Event</label>
+                        <select class="form-select" id="reg-event-select" style="max-width:400px;" onchange="loadRegistrations()">
+                            <option value="">Choose an event...</option>
+                        </select>
+                    </div>
+
+                    <div id="registrations-table-container">
+                        <p class="text-muted">Select an event to view registrations.</p>
+                    </div>
+                </div>
+
+
+                <!-- ============================================ -->
+                <!-- SECTION: Announcements -->
+                <!-- ============================================ -->
+                <div class="dashboard-section d-none" id="section-announcements">
+                    <h4 class="fw-bold mb-4">Post Announcement</h4>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Select Event</label>
+                                <select class="form-select" id="ann-event-select">
+                                    <option value="">Choose an event...</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Announcement Title *</label>
+                                <input type="text" class="form-control" id="ann-title" required placeholder="e.g. Venue Changed">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Body</label>
+                                <textarea class="form-control" id="ann-body" rows="4" placeholder="Write your announcement..."></textarea>
+                            </div>
+
+                            <button class="btn btn-primary" onclick="handlePostAnnouncement()">
+                                <i class="bi bi-megaphone me-1"></i> Post Announcement
+                            </button>
+                            <div id="ann-message" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ============================================ -->
+                <!-- SECTION: Analytics -->
+                <!-- ============================================ -->
+                <div class="dashboard-section d-none" id="section-analytics">
+                    <h4 class="fw-bold mb-4">Analytics</h4>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Select Event</label>
+                        <select class="form-select" id="analytics-event-select" style="max-width:400px;" onchange="loadAnalytics()">
+                            <option value="">Choose an event...</option>
+                        </select>
+                    </div>
+
+                    <!-- Stats cards -->
+                    <div class="row g-3 mb-4" id="analytics-stats">
+                        <div class="col-sm-4">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: rgba(var(--cf-primary-rgb), 0.1); color: var(--cf-primary);">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                                <div class="stat-value" id="stat-total-reg">0</div>
+                                <div class="stat-label">Total Registrations</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: rgba(46, 213, 115, 0.1); color: #27ae60;">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                <div class="stat-value" id="stat-attendance">0%</div>
+                                <div class="stat-label">Attendance Rate</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: rgba(255, 165, 2, 0.1); color: #e67e22;">
+                                    <i class="bi bi-x-circle"></i>
+                                </div>
+                                <div class="stat-value" id="stat-cancelled">0</div>
+                                <div class="stat-label">Cancelled</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">Registrations Over Time</h5>
+                            <canvas id="registrations-chart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Group Modal -->
+    <div class="modal fade" id="createGroupModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Create New Group</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Group Name *</label>
+                        <input type="text" class="form-control" id="grp-name" placeholder="e.g. Coding Club">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Slug *</label>
+                        <input type="text" class="form-control" id="grp-slug" placeholder="e.g. coding-club">
+                        <small class="text-muted">URL-friendly name (lowercase, no spaces, use hyphens)</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Description</label>
+                        <textarea class="form-control" id="grp-description" rows="3" placeholder="What is this group about?"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Logo URL</label>
+                        <input type="url" class="form-control" id="grp-logo" placeholder="https://example.com/logo.png">
+                    </div>
+                    <div id="grp-message"></div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="handleCreateGroup()">Create Group</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/theme.js"></script>
+
+    <script>
+        // ============================================================
+        // DASHBOARD PAGE LOGIC
+        // ============================================================
+
+        let currentUser = null;
+        let currentProfile = null;
+        let myGroups = [];
+        let myEvents = [];
+        let registrationsChart = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Protect this page — only organizers and admins
+            currentUser = await requireAuth(['organizer', 'admin']);
+            if (!currentUser) return;
+
+            currentProfile = await getUserProfile();
+            updateNavAuth();
+
+            // Load the organizer's groups
+            myGroups = await fetchMyGroups(currentUser.id);
+
+            // Populate group selector
+            const groupSelect = document.getElementById('my-group-select');
+            myGroups.forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g.id;
+                opt.textContent = g.name;
+                groupSelect.appendChild(opt);
+            });
+
+            // If they have at least one group, select it and load events
+            if (myGroups.length > 0) {
+                groupSelect.value = myGroups[0].id;
+                await loadMyEvents();
+            }
+        });
+
+
+        // ---- Section Navigation ----
+        function showSection(sectionId, clickedEl) {
+            // Hide all sections
+            document.querySelectorAll('.dashboard-section').forEach(s => s.classList.add('d-none'));
+            // Show selected section
+            document.getElementById(`section-${sectionId}`).classList.remove('d-none');
+
+            // Update sidebar active state
+            document.querySelectorAll('.dashboard-sidebar .nav-link').forEach(l => l.classList.remove('active'));
+            const sidebarLink = document.querySelector(`.dashboard-sidebar [data-section="${sectionId}"]`);
+            if (sidebarLink) sidebarLink.classList.add('active');
+
+            // Load data for the section
+            if (sectionId === 'registrations') populateEventDropdowns();
+            if (sectionId === 'announcements') populateEventDropdowns();
+            if (sectionId === 'analytics') populateEventDropdowns();
+        }
+
+
+        // ---- Load My Events ----
+        async function loadMyEvents() {
+            const groupId = document.getElementById('my-group-select').value;
+            if (!groupId) return;
+
+            myEvents = await fetchEventsByGroup(groupId);
+
+            const container = document.getElementById('my-events-table-container');
+
+            if (myEvents.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <h5>No events yet</h5>
+                        <p>Create your first event to get started.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table table-cf">
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${myEvents.map(evt => `
+                                <tr>
+                                    <td class="fw-medium">${evt.title}</td>
+                                    <td><span class="badge bg-light text-dark">${evt.event_type || 'general'}</span></td>
+                                    <td><span class="badge-${evt.status}">${evt.status}</span></td>
+                                    <td>${evt.start_date ? new Date(evt.start_date).toLocaleDateString() : 'TBA'}</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="event.html?event=${evt.slug}" class="btn btn-sm btn-outline-primary" title="View">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <button class="btn btn-sm btn-outline-warning" onclick="archiveEvent('${evt.id}')" title="Archive">
+                                                <i class="bi bi-archive"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+
+        // ---- Create Event ----
+        async function handleCreateEvent(e) {
+            e.preventDefault();
+
+            const groupId = document.getElementById('my-group-select').value;
+            if (!groupId) {
+                alert('Please select or create a group first.');
+                return;
+            }
+
+            const title = document.getElementById('evt-title').value.trim();
+            const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+            const eventData = {
+                group_id: groupId,
+                title: title,
+                slug: slug + '-' + Date.now().toString(36),
+                description: document.getElementById('evt-description').value.trim(),
+                event_type: document.getElementById('evt-type').value,
+                status: document.getElementById('evt-status').value,
+                start_date: document.getElementById('evt-start').value ? new Date(document.getElementById('evt-start').value).toISOString() : null,
+                end_date: document.getElementById('evt-end').value ? new Date(document.getElementById('evt-end').value).toISOString() : null,
+                location: document.getElementById('evt-location').value.trim(),
+                banner_url: document.getElementById('evt-banner').value.trim() || null,
+                theme_config: {
+                    primary_color: document.getElementById('evt-theme-color').value,
+                    font: document.getElementById('evt-theme-font').value,
+                    layout: document.getElementById('evt-theme-layout').value
+                },
+                modules: getSelectedModules(),
+                created_by: currentUser.id
+            };
+
+            const btn = document.getElementById('btn-create-event');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Creating...';
+
+            const { data, error } = await createEvent(eventData);
+            const msgDiv = document.getElementById('create-event-message');
+
+            if (error) {
+                msgDiv.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-rocket-takeoff me-2"></i>Create Event';
+                return;
+            }
+
+            // Create module rows in the modules table
+            const selectedModules = getSelectedModules();
+            for (const modType of selectedModules) {
+                await createModule({
+                    event_id: data.id,
+                    module_type: modType,
+                    config: {},
+                    is_active: true
+                });
+            }
+
+            msgDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <strong>Event created!</strong> 
+                    <a href="event.html?event=${data.slug}" class="alert-link">View it →</a>
+                </div>
+            `;
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-rocket-takeoff me-2"></i>Create Event';
+
+            // Reset form
+            document.getElementById('create-event-form').reset();
+        }
+
+
+        function getSelectedModules() {
+            const moduleTypes = ['registration', 'schedule', 'announcements', 'team_formation', 'voting', 'leaderboard', 'qr_checkin'];
+            return moduleTypes.filter(type => {
+                const checkbox = document.getElementById(`mod-${type}`);
+                return checkbox && checkbox.checked;
+            });
+        }
+
+
+        // ---- Registrations ----
+        function populateEventDropdowns() {
+            const selectors = ['reg-event-select', 'ann-event-select', 'analytics-event-select'];
+            selectors.forEach(id => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                // Clear existing options (keep first)
+                while (select.options.length > 1) select.remove(1);
+                // Add events
+                myEvents.forEach(evt => {
+                    const opt = document.createElement('option');
+                    opt.value = evt.id;
+                    opt.textContent = evt.title;
+                    select.appendChild(opt);
+                });
+            });
+        }
+
+
+        async function loadRegistrations() {
+            const eventId = document.getElementById('reg-event-select').value;
+            if (!eventId) return;
+
+            const regs = await fetchEventRegistrations(eventId);
+            const container = document.getElementById('registrations-table-container');
+
+            if (regs.length === 0) {
+                container.innerHTML = '<p class="text-muted">No registrations yet for this event.</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table table-cf">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Registered At</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${regs.map(r => `
+                                <tr>
+                                    <td class="fw-medium">${r.profiles?.name || 'Unknown'}</td>
+                                    <td>${r.profiles?.email || ''}</td>
+                                    <td>${new Date(r.registered_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
+                                    <td>
+                                        ${r.status === 'attended'
+                                            ? '<span class="badge bg-success">Attended</span>'
+                                            : r.status === 'cancelled'
+                                            ? '<span class="badge bg-danger">Cancelled</span>'
+                                            : '<span class="badge bg-info text-dark">Registered</span>'
+                                        }
+                                    </td>
+                                    <td>
+                                        ${r.status === 'registered'
+                                            ? `<button class="btn btn-sm btn-success" onclick="handleMarkAttended('${r.id}')"><i class="bi bi-check-lg"></i> Mark Attended</button>`
+                                            : r.check_in_time
+                                            ? `<small class="text-muted">${new Date(r.check_in_time).toLocaleTimeString()}</small>`
+                                            : ''
+                                        }
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+
+        async function handleMarkAttended(regId) {
+            const { error } = await markAttended(regId);
+            if (error) {
+                alert('Error: ' + error.message);
+                return;
+            }
+            await loadRegistrations();
+        }
+
+
+        // ---- Announcements ----
+        async function handlePostAnnouncement() {
+            const eventId = document.getElementById('ann-event-select').value;
+            const title = document.getElementById('ann-title').value.trim();
+            const body = document.getElementById('ann-body').value.trim();
+            const msgDiv = document.getElementById('ann-message');
+
+            if (!eventId) {
+                msgDiv.innerHTML = '<div class="alert alert-warning">Please select an event.</div>';
+                return;
+            }
+            if (!title) {
+                msgDiv.innerHTML = '<div class="alert alert-warning">Please enter a title.</div>';
+                return;
+            }
+
+            const groupId = document.getElementById('my-group-select').value;
+
+            const { data, error } = await createAnnouncement({
+                event_id: eventId,
+                group_id: groupId || null,
+                title: title,
+                body: body,
+                created_by: currentUser.id
+            });
+
+            if (error) {
+                msgDiv.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+                return;
+            }
+
+            msgDiv.innerHTML = '<div class="alert alert-success">Announcement posted!</div>';
+            document.getElementById('ann-title').value = '';
+            document.getElementById('ann-body').value = '';
+        }
+
+
+        // ---- Analytics ----
+        async function loadAnalytics() {
+            const eventId = document.getElementById('analytics-event-select').value;
+            if (!eventId) return;
+
+            const regs = await fetchEventRegistrations(eventId);
+
+            const totalReg = regs.length;
+            const attended = regs.filter(r => r.status === 'attended').length;
+            const cancelled = regs.filter(r => r.status === 'cancelled').length;
+            const attendanceRate = totalReg > 0 ? Math.round((attended / totalReg) * 100) : 0;
+
+            document.getElementById('stat-total-reg').textContent = totalReg;
+            document.getElementById('stat-attendance').textContent = attendanceRate + '%';
+            document.getElementById('stat-cancelled').textContent = cancelled;
+
+            // Build chart data: registrations per day
+            const dailyCounts = {};
+            regs.forEach(r => {
+                const day = new Date(r.registered_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                dailyCounts[day] = (dailyCounts[day] || 0) + 1;
+            });
+
+            const labels = Object.keys(dailyCounts);
+            const values = Object.values(dailyCounts);
+
+            // Destroy old chart if exists
+            if (registrationsChart) registrationsChart.destroy();
+
+            const ctx = document.getElementById('registrations-chart').getContext('2d');
+            registrationsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Registrations',
+                        data: values,
+                        backgroundColor: 'rgba(108, 92, 231, 0.6)',
+                        borderColor: 'rgba(108, 92, 231, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // ---- Archive Event ----
+        async function archiveEvent(eventId) {
+            if (!confirm('Are you sure you want to archive this event?')) return;
+            const { error } = await updateEvent(eventId, { status: 'archived' });
+            if (error) {
+                alert('Error: ' + error.message);
+                return;
+            }
+            await loadMyEvents();
+        }
+
+
+        // ---- Create Group Modal ----
+        function showCreateGroupModal() {
+            const modal = new bootstrap.Modal(document.getElementById('createGroupModal'));
+            modal.show();
+        }
+
+        async function handleCreateGroup() {
+            const name = document.getElementById('grp-name').value.trim();
+            const slug = document.getElementById('grp-slug').value.trim();
+            const description = document.getElementById('grp-description').value.trim();
+            const logoUrl = document.getElementById('grp-logo').value.trim();
+            const msgDiv = document.getElementById('grp-message');
+
+            if (!name || !slug) {
+                msgDiv.innerHTML = '<div class="alert alert-warning">Name and slug are required.</div>';
+                return;
+            }
+
+            const { data, error } = await createGroup({
+                name: name,
+                slug: slug,
+                description: description,
+                logo_url: logoUrl || null,
+                created_by: currentUser.id
+            });
+
+            if (error) {
+                msgDiv.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+                return;
+            }
+
+            // Add to dropdown and select it
+            myGroups.push(data);
+            const opt = document.createElement('option');
+            opt.value = data.id;
+            opt.textContent = data.name;
+            document.getElementById('my-group-select').appendChild(opt);
+            document.getElementById('my-group-select').value = data.id;
+
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById('createGroupModal')).hide();
+
+            // Clear form
+            document.getElementById('grp-name').value = '';
+            document.getElementById('grp-slug').value = '';
+            document.getElementById('grp-description').value = '';
+            document.getElementById('grp-logo').value = '';
+            msgDiv.innerHTML = '';
+
+            await loadMyEvents();
+        }
+
+        // Sync color picker with text input
+        document.getElementById('evt-theme-color')?.addEventListener('input', function() {
+            document.getElementById('evt-theme-color-text').value = this.value;
+        });
+    </script>
+
+</body>
+</html>

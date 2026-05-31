@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Login or sign up for Campus Flow — your university event management platform.">
+    <title>Login — Campus Flow</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/custom.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- NAVBAR (minimal) -->
+    <nav class="navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-mortarboard-fill"></i> Campus Flow
+            </a>
+            <a href="index.html" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to Events
+            </a>
+        </div>
+    </nav>
+
+    <!-- AUTH CONTAINER -->
+    <div class="auth-container">
+        <div class="auth-card">
+            <!-- Login Form (shown by default) -->
+            <div id="login-form-container">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:64px; height:64px; background: rgba(var(--cf-primary-rgb), 0.1);">
+                        <i class="bi bi-mortarboard-fill text-primary" style="font-size:1.75rem;"></i>
+                    </div>
+                    <h2>Welcome back</h2>
+                    <p class="text-muted">Sign in to your Campus Flow account</p>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event); return false;">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium" for="login-email">Email</label>
+                        <input type="email" class="form-control" id="login-email" required placeholder="you@university.edu" autocomplete="email">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium" for="login-password">Password</label>
+                        <input type="password" class="form-control" id="login-password" required placeholder="••••••••" autocomplete="current-password" minlength="6">
+                    </div>
+
+                    <div id="login-message"></div>
+
+                    <button type="submit" class="btn btn-primary mt-2" id="login-btn">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </button>
+                </form>
+
+                <div class="auth-divider">or</div>
+
+                <p class="text-center mb-0">
+                    Don't have an account? 
+                    <a href="#" id="show-signup" onclick="toggleAuthForm('signup'); return false;" class="fw-bold">Sign up</a>
+                </p>
+            </div>
+
+            <!-- Sign Up Form (hidden by default) -->
+            <div id="signup-form-container" class="d-none">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:64px; height:64px; background: rgba(var(--cf-primary-rgb), 0.1);">
+                        <i class="bi bi-person-plus-fill text-primary" style="font-size:1.75rem;"></i>
+                    </div>
+                    <h2>Create account</h2>
+                    <p class="text-muted">Join Campus Flow to discover and manage events</p>
+                </div>
+
+                <form id="signup-form" onsubmit="handleSignup(event); return false;">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium" for="signup-name">Full Name *</label>
+                        <input type="text" class="form-control" id="signup-name" required placeholder="John Doe" autocomplete="name">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium" for="signup-email">Email *</label>
+                        <input type="email" class="form-control" id="signup-email" required placeholder="you@university.edu" autocomplete="email">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium" for="signup-password">Password *</label>
+                        <input type="password" class="form-control" id="signup-password" required placeholder="Min 6 characters" autocomplete="new-password" minlength="6">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium" for="signup-department">Department</label>
+                        <input type="text" class="form-control" id="signup-department" placeholder="e.g. Computer Science">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium" for="signup-role">I am a</label>
+                        <select class="form-select" id="signup-role">
+                            <option value="student">🎓 Student — I want to discover and join events</option>
+                            <option value="organizer">📋 Organizer — I want to create and manage events</option>
+                        </select>
+                    </div>
+
+                    <div id="signup-message"></div>
+
+                    <button type="submit" class="btn btn-primary mt-2" id="signup-btn">
+                        <i class="bi bi-person-plus me-1"></i> Create Account
+                    </button>
+                </form>
+
+                <div class="auth-divider">or</div>
+
+                <p class="text-center mb-0">
+                    Already have an account? 
+                    <a href="#" id="show-login" onclick="toggleAuthForm('login'); return false;" class="fw-bold">Sign in</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Info note -->
+        <p class="text-center text-muted mt-3" style="font-size: 0.8rem;">
+            <i class="bi bi-info-circle me-1"></i>
+            Admin access is assigned manually by existing admins.
+        </p>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        // ============================================================
+        // LOGIN PAGE LOGIC
+        // ============================================================
+
+        // If user is already logged in, redirect them
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await getUser();
+            if (user) {
+                const profile = await getUserProfile();
+                if (profile) {
+                    redirectByRole(profile.role);
+                }
+            }
+        });
+
+
+        /**
+         * Toggle between login and signup forms.
+         */
+        function toggleAuthForm(form) {
+            const loginContainer = document.getElementById('login-form-container');
+            const signupContainer = document.getElementById('signup-form-container');
+
+            if (form === 'signup') {
+                loginContainer.classList.add('d-none');
+                signupContainer.classList.remove('d-none');
+            } else {
+                loginContainer.classList.remove('d-none');
+                signupContainer.classList.add('d-none');
+            }
+        }
+
+
+        /**
+         * Handle login form submission.
+         */
+        async function handleLogin(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const msgDiv = document.getElementById('login-message');
+            const btn = document.getElementById('login-btn');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Signing in...';
+            msgDiv.innerHTML = '';
+
+            const { data, error } = await signIn(email, password);
+
+            if (error) {
+                msgDiv.innerHTML = `<div class="alert alert-danger py-2">${error.message}</div>`;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In';
+                return;
+            }
+
+            // Get the user's role and redirect
+            const profile = await getUserProfile();
+            if (profile) {
+                redirectByRole(profile.role);
+            } else {
+                // Profile might not be created yet (race condition with trigger)
+                // Wait a moment and try again
+                setTimeout(async () => {
+                    const retryProfile = await getUserProfile();
+                    redirectByRole(retryProfile?.role || 'student');
+                }, 1000);
+            }
+        }
+
+
+        /**
+         * Handle signup form submission.
+         */
+        async function handleSignup(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const department = document.getElementById('signup-department').value.trim();
+            const role = document.getElementById('signup-role').value;
+            const msgDiv = document.getElementById('signup-message');
+            const btn = document.getElementById('signup-btn');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Creating account...';
+            msgDiv.innerHTML = '';
+
+            const { data, error } = await signUp(email, password, name, role, department);
+
+            if (error) {
+                msgDiv.innerHTML = `<div class="alert alert-danger py-2">${error.message}</div>`;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-person-plus me-1"></i> Create Account';
+                return;
+            }
+
+            // Check if email confirmation is required
+            if (data.user && !data.session) {
+                // Email confirmation is enabled in Supabase
+                msgDiv.innerHTML = `
+                    <div class="alert alert-success py-2">
+                        <strong>Account created!</strong><br>
+                        Check your email to confirm your account, then come back and sign in.
+                    </div>
+                `;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-person-plus me-1"></i> Create Account';
+            } else {
+                // Auto-confirmed — redirect
+                msgDiv.innerHTML = `<div class="alert alert-success py-2">Account created! Redirecting...</div>`;
+                setTimeout(() => {
+                    redirectByRole(role);
+                }, 1000);
+            }
+        }
+    </script>
+
+</body>
+</html>

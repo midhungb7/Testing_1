@@ -1,0 +1,10 @@
+# Supabase schema file (for reference, not deployed)
+supabase-schema.sql
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/
+.idea/
