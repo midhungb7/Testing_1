@@ -21,11 +21,11 @@
 
 // REPLACE WITH YOUR SUPABASE URL
 // It looks like: https://abcdefghij.supabase.co
-const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
+const SUPABASE_URL = 'https://wparexfrlrxijfsqjhmv.supabase.co';
 
 // REPLACE WITH YOUR ANON KEY
 // It looks like: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ...
-const SUPABASE_ANON_KEY = 'your-anon-key-here';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndwYXJleGZybHJ4aWpmc3FqaG12Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMTczNTQsImV4cCI6MjA5NTc5MzM1NH0.QwmQxgwnXf38lx5KWtxToxlQNNx1ZviufXicJDAqsw8';
 
 // ---- Create the client ----
 // `supabase` (lowercase) is the global object from the CDN script.
